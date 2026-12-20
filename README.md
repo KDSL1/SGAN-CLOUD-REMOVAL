@@ -1,199 +1,224 @@
 <div align="center">
 
-# 🛰️ SGAN Cloud Removal
+<a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL">
+  <img src="./readme_images/hero_banner.svg" alt="SGAN Cloud Removal Banner" width="100%">
+</a>
 
-### Spatial Attention-Guided Generative Adversarial Framework for Optical Satellite Image Cloud Removal
+<br>
 
-<p align="center">
-  <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL"><img alt="GitHub Repo Size" src="https://img.shields.io/github/repo-size/KDSL1/SGAN-CLOUD-REMOVAL?style=for-the-badge&color=2ea44f"></a>
-  <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL"><img alt="Top Language" src="https://img.shields.io/github/languages/top/KDSL1/SGAN-CLOUD-REMOVAL?style=for-the-badge&color=3776ab"></a>
-  <a href="https://pytorch.org/"><img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white"></a>
-  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/github/license/KDSL1/SGAN-CLOUD-REMOVAL?style=for-the-badge&color=blue"></a>
+<p>
+  <img alt="Repo Size" src="https://img.shields.io/github/repo-size/KDSL1/SGAN-CLOUD-REMOVAL?style=flat-square&label=SIZE&color=0ea5e9">
+  <img alt="Language" src="https://img.shields.io/github/languages/top/KDSL1/SGAN-CLOUD-REMOVAL?style=flat-square&label=LANG&color=6366f1">
+  <img alt="Framework" src="https://img.shields.io/badge/STACK-PyTorch-ee4c2c?style=flat-square">
+  <img alt="Benchmarks" src="https://img.shields.io/badge/DATA-RICE1%20%7C%20RICE2-14b8a6?style=flat-square">
+  <img alt="License" src="https://img.shields.io/github/license/KDSL1/SGAN-CLOUD-REMOVAL?style=flat-square&label=LICENSE&color=f59e0b">
 </p>
 
-<p align="center">
-  <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/KDSL1/SGAN-CLOUD-REMOVAL?style=social"></a>
-  <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL/network/members"><img alt="GitHub Forks" src="https://img.shields.io/github/forks/KDSL1/SGAN-CLOUD-REMOVAL?style=social"></a>
-  <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL/watchers"><img alt="GitHub Watchers" src="https://img.shields.io/github/watchers/KDSL1/SGAN-CLOUD-REMOVAL?style=social"></a>
-</p>
-
-<p align="center">
-  <a href="#-overview">Overview</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-dataset-preparation">Dataset</a> •
-  <a href="#-usage">Usage</a> •
-  <a href="#-benchmarks--visual-results">Benchmarks</a> •
-  <a href="#-research-team">Team</a> •
-  <a href="#-citation">Citation</a>
+<p>
+  <sub><b>SEE THROUGH THE ATMOSPHERE.</b> &nbsp;·&nbsp; Spatial attention meets adversarial synthesis for 512 × 512 optical satellite restoration.</sub>
 </p>
 
 </div>
 
 ---
 
-## 🌍 Overview
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Optical remote sensing imagery is foundational to environmental monitoring, national security, urban planning, and meteorological science. However, atmospheric interference—particularly **thin clouds**, **thick clouds**, and **cloud shadows**—frequently degrades satellite observations and blocks underlying terrain information.
+### `00 // THE BOTTLENECK`
+Earth-observing optical sensors deliver sharp geometry and rich spectral detail—until weather intervenes. Semi-transparent haze blurs land boundaries, dense cloud decks wipe out surface radiance outright, and cast shadows corrupt downstream analytics. Classical filtering pipelines lean on fragile hand-tuned priors, while naive adversarial translators either smear fine texture or fracture spatial continuity.
 
-**SGAN Cloud Removal** implements a **Spatial Attention Generative Adversarial Network (SpA GAN)** that embeds a local-to-global spatial attention mechanism directly into an adversarial image-to-image translation framework. Inspired by the human visual system, the network explicitly localizes cloud-contaminated pixels via four-directional recurrent attention and concentrates reconstruction capacity on obscured regions—delivering crisp, structurally faithful cloud-free imagery without distorting unobstructed terrain.
+</td>
+<td width="50%" valign="top">
 
-### ✨ Key Highlights
+### `00 // THE RESPONSE`
+**SGAN Cloud Removal** reframes de-clouding as *selective, attention-directed restoration*. Rather than treating every pixel alike, a **Spatial Attentive Network (SPANet)** sweeps each feature map in four cardinal directions, drafts an explicit cloud-probability heatmap, and subtracts atmospheric interference strictly where occlusion lives—leaving clear terrain faithfully intact.
 
-- **Local-to-Global Spatial Attention (SAM):** Two-round, four-directional Identity-initialized RNNs (IRNNs) scan up, down, left, and right to capture both local texture cues and global scene context.
-- **Negative Residual Cloud Suppression (SARB):** Attention-guided residual blocks remove cloud layers progressively across four stages while preserving clear background features.
-- **Composite Multi-Task Objective:** Jointly optimizes conditional adversarial realism ($\mathcal{L}_{\text{cGAN}}$), per-pixel radiometric fidelity ($\mathcal{L}_{L_1}$), and explicit cloud-mask attention supervision ($\mathcal{L}_{\text{Att}}$).
-- **Pretrained Checkpoints Included:** Ready-to-run 200-epoch weights for both **RICE1** (thin clouds) and **RICE2** (thick clouds & shadows).
-- **State-of-the-Art Benchmark Gains:** Outperforms Conditional GAN and CycleGAN by **+3.69 dB / +4.35 dB** on RICE1 and **+2.98 dB / +4.46 dB** on RICE2.
+</td>
+</tr>
+</table>
 
----
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    A["Cloudy Satellite Input"] --> B["Conv + 3× Residual Blocks"]
-    B --> C["4× Spatial Attentive Blocks (SAB)"]
-    C --> D["2× Residual Blocks + Conv"]
-    D --> E["Cloudless Output"]
-    C -. "2-Round 4-Dir IRNN (SAM)" .-> F["2D Spatial Attention Map (A)"]
-    F -. "Guides Negative Residuals (SARB)" .-> C
-    E --> G["CNN Discriminator (C-B-R)"]
-    G --> H["Real / Fake"]
-```
-
-### 1. Generator — Spatial Attentive Network (`models/gen/SPANet.py`)
-The generator extracts shallow features through an initial convolutional layer and three standard residual blocks, processes them across **four sequential Spatial Attentive Blocks (SABs)**, and reconstructs the clean surface with two residual blocks and a final convolution. Each SAB pairs a **Spatial Attentive Module (SAM)** with three **Spatial Attentive Residual Blocks (SARBs)**.
-
-<div align="center">
-  <img src="./readme_images/SPANet.jpg" alt="SPANet Generator Architecture" width="90%">
-  <p><em>SPANet generator pipeline featuring Spatial Attentive Blocks (SAB), Spatial Attentive Residual Blocks (SARB), and four-directional IRNN Spatial Attentive Modules (SAM).</em></p>
-</div>
-
-### 2. Discriminator — Convolutional Classifier (`models/dis/dis.py`)
-The discriminator is a convolutional network built from stacked **Convolution (C)**, **Batch Normalization (B)**, and **Leaky ReLU (R)** layers that distinguishes ground-truth cloudless scenes from synthesized reconstructions.
-
-<div align="center">
-  <img src="./readme_images/dis.jpg" alt="SpA GAN Discriminator Architecture" width="75%">
-  <p><em>Convolutional discriminator architecture (C: Conv, B: BatchNorm, R: Leaky ReLU).</em></p>
-</div>
-
-### 3. Composite Loss Function
-SpA GAN is trained end-to-end with a three-part objective:
-
-$$\mathcal{L}_{\text{SpA}} = \arg\min_{G}\max_{D}\,\mathcal{L}_{\text{cGAN}}(G, D) + \mathcal{L}_{L_1}(G) + \mathcal{L}_{\text{Att}}$$
-
-- **Conditional Adversarial Loss:**
-  $$\mathcal{L}_{\text{cGAN}}(G, D) = \mathbb{E}_{x,y \sim p_{\text{data}}(x,y)}[\log D(x, y)] + \mathbb{E}_{x \sim p_{\text{data}}(x),\, z \sim p_z(z)}[\log(1 - D(x, G(x, z)))]$$
-- **Pixel-Wise $L_1$ Reconstruction Loss** ($\lambda_c = 1$):
-  $$\mathcal{L}_{L_1}(G) = \frac{1}{CHW}\sum_{c=1}^{C}\sum_{v=1}^{H}\sum_{u=1}^{W}\lambda_c \left| I_{\text{gt}}(u, v, c) - G(I_{\text{in}})(u, v, c) \right|$$
-- **Spatial Attention Loss** (where $A$ is the predicted attention map and $M = |I_{\text{in}} - I_{\text{gt}}|_1$ is the cloud mask):
-  $$\mathcal{L}_{\text{Att}} = \| A - M \|_{2}^{2}$$
+> **Core Finding:** Paired attention supervision pushes reconstruction quality to **30.232 dB PSNR / 0.954 SSIM** under thin clouds (**RICE1**) and **28.368 dB PSNR / 0.906 SSIM** under heavy cloud cover (**RICE2**)—delivering decisive margins over both Conditional GAN and CycleGAN baselines.
 
 ---
 
-## 📁 Repository Structure
+### `INDEX // FLIGHT PLAN`
 
-```text
-SGAN-CLOUD-REMOVAL/
-├── config.yml                       # Training & dataset hyperparameters
-├── train.py                         # End-to-end SpA GAN training script
-├── predict.py                       # Batch inference + attention heatmap export
-├── demo.py                          # Single-image interactive cloud removal demo
-├── eval.py                          # PSNR / SSIM evaluation routines
-├── data_manager.py                  # PyTorch Dataset loaders (train/val/test)
-├── log_report.py                    # Training metrics & checkpoint logger
-├── utils.py                         # GPU management, image saving, heatmap utils
-├── models/
-│   ├── gen/SPANet.py                # SPANet generator (SAB, SAM, SARB, IRNN)
-│   ├── dis/dis.py                   # Convolutional discriminator
-│   ├── layers.py                    # Custom convolutional & residual layers
-│   └── models_utils.py              # Weight initialization & helper utilities
-├── pretrained_models/
-│   ├── RICE1/                       # Pretrained 200-epoch model & config (Thin Clouds)
-│   └── RICE2/                       # Pretrained 200-epoch model & config (Thick Clouds)
-├── data/RICE_DATASET/               # Dataset folder structure & train/test split lists
-└── readme_images/                   # Architecture diagrams & qualitative result previews
-```
+| Sector | Section | What You Will Find |
+| :---: | :--- | :--- |
+| `01` | [Signal Flow & Engine Architecture](#01--signal-flow--engine-architecture) | End-to-end pipeline SVG, SPANet mechanics, PatchGAN critic & training losses |
+| `02` | [Benchmark Telemetry](#02--benchmark-telemetry) | Interactive vector chart, PSNR/SSIM matrix & error-margin analysis |
+| `03` | [Visual Proof Gallery](#03--visual-proof-gallery) | Attention heatmaps alongside RICE1 thin-cloud & RICE2 thick-cloud panels |
+| `04` | [Quick-Start Flight Manual](#04--quick-start-flight-manual) | Environment setup, RICE staging, training, batch inference & live demo |
+| `05` | [Pretrained Checkpoints & Config](#05--pretrained-checkpoints--config) | Ready-to-deploy 200-epoch weights and `config.yml` parameter sheet |
+| `06` | [Research Group & Provenance](#06--research-group--provenance) | Contributors, institutional credit, BibTeX citation & MIT license |
 
 ---
 
-## ⚙️ Installation
+## `01 // Signal Flow & Engine Architecture`
 
-### Prerequisites
-- Python 3.7+
-- PyTorch with CUDA support (recommended for training and fast inference)
+<p align="center">
+  <img src="./readme_images/architecture_overview.svg" alt="End-to-End SGAN Architecture Overview" width="100%">
+</p>
 
-### Setup
+Instead of relying on an opaque encoder-decoder, **SpA GAN** splits cloud removal into three disciplined operations implemented across `models/gen/SPANet.py`, `models/dis/dis.py`, and `train.py`:
+
+| Stage | Module | Role Inside the Pipeline |
+| :---: | :--- | :--- |
+| **Encode** | Initial `Conv` + `3× Residual Blocks` | Extracts clean low-level edge, coastline, and parcel representations from raw `3×512×512` RGB observations. |
+| **Locate & Suppress** | `4× Spatial Attentive Blocks (SAB)` | Each SAB executes a **Spatial Attentive Module (SAM)** using **two stacked four-directional `irnn_layer` sweeps** (↑ ↓ ← →) modulated by sigmoid directional weights to propagate local cues into global context—emitting a 2D attention mask $A$ that drives **3× SARB negative residual updates**. |
+| **Reconstruct & Audit** | `2× Residual + Conv` · **Dual-Branch PatchGAN** | Rebuilds cloud-free pixels while a conditional PatchGAN critic encodes the cloudy input and candidate target separately (`32 + 32 → 64 → 128 → 256 → 512 → 1`), judging realism over local spatial patches. |
+
+<details>
+<summary><b>▸ Inspect Original Layer Schematics (SPANet &amp; Discriminator)</b></summary>
+<br>
+<p align="center">
+  <img src="./readme_images/SPANet.jpg" alt="SPANet Detailed Layer Diagram" width="90%">
+  <br><sub><b>SPANet Generator:</b> Feature extraction, four progressive SAB stages, and final background reconstruction (<code>models/gen/SPANet.py</code>).</sub>
+</p>
+<br>
+<p align="center">
+  <img src="./readme_images/dis.jpg" alt="Discriminator Detailed Layer Diagram" width="72%">
+  <br><sub><b>Conditional Discriminator:</b> Stacked Convolution (<b>C</b>), Batch Normalization (<b>B</b>), and Leaky ReLU (<b>R</b>) layers (<code>models/dis/dis.py</code>).</sub>
+</p>
+</details>
+
+<details>
+<summary><b>▸ Expand Training Objective &amp; Loss Formulation (Matches <code>train.py</code>)</b></summary>
+<br>
+
+Training optimizes a balanced three-term objective with Adam (`lr = 0.0004`, `betas = (0.5, 0.999)`, `weight_decay = 1e-5`):
+
+$$\mathcal{L}_{G} = \mathcal{L}_{\text{adv}} + \lambda \cdot \mathcal{L}_{L_1} + \mathcal{L}_{\text{Att}}$$
+
+1. **Softplus Conditional Adversarial Loss** — Discriminator evaluates paired inputs `(cloudy, target)` using numerically stable softplus logits over the patch output grid ($W \times H$):
+   $$\mathcal{L}_{D} = \frac{1}{BWH}\sum \operatorname{softplus}(D(I_{\text{in}}, G(I_{\text{in}}))) + \operatorname{softplus}(-D(I_{\text{in}}, I_{\text{gt}}))$$
+   $$\mathcal{L}_{\text{adv}} = \frac{1}{BWH}\sum \operatorname{softplus}(-D(I_{\text{in}}, G(I_{\text{in}})))$$
+2. **Weighted Radiometric $L_1$ Loss** ($\lambda = 100$ in `config.yml`) — Enforces pixel-faithful color and geometry alignment against the cloudless reference $I_{\text{gt}}$:
+   $$\mathcal{L}_{L_1} = \left\| I_{\text{gt}} - G(I_{\text{in}}) \right\|_{1}$$
+3. **Explicit Attention MSE Loss** — Anchors the predicted 2D attention map $A$ directly onto the ground-truth cloud difference mask $M$:
+   $$\mathcal{L}_{\text{Att}} = \left\| A - M \right\|_{2}^{2}$$
+
+</details>
+
+---
+
+## `02 // Benchmark Telemetry`
+
+<p align="center">
+  <img src="./readme_images/benchmark_chart.svg" alt="PSNR and SSIM Benchmark Comparison Chart" width="100%">
+</p>
+
+All models were benchmarked on the public **RICE** test splits after **200 epochs** (`batchsize = 1`, `lr = 0.0004`). Higher scores denote tighter radiometric and structural fidelity.
+
+| Regime | Dataset Split | CycleGAN | Conditional GAN | **SpA GAN (Ours)** | Gain vs. cGAN | Gain vs. CycleGAN |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Thin Clouds** | RICE1 · `PSNR (dB)` ↑ | 25.880 | 26.547 | **30.232** | **`+3.685 dB`** | **`+4.352 dB`** |
+| **Thin Clouds** | RICE1 · `SSIM` ↑ | 0.893 | 0.903 | **0.954** | **`+0.051`** | **`+0.061`** |
+| **Thick Clouds** | RICE2 · `PSNR (dB)` ↑ | 23.910 | 25.386 | **28.368** | **`+2.982 dB`** | **`+4.458 dB`** |
+| **Thick Clouds** | RICE2 · `SSIM` ↑ | 0.793 | 0.811 | **0.906** | **`+0.095`** | **`+0.113`** |
+
+> **Why It Matters:** CycleGAN lags farthest behind because unpaired cycle consistency lacks direct pixel alignment cues. Conditional GAN stabilizes coarse layout yet blurs fine detail under dense cloud banks. Adding explicit **local-to-global spatial attention** sharpens both structural boundaries (**+0.095 SSIM** on RICE2) and pixel fidelity across every tested regime.
+
+---
+
+## `03 // Visual Proof Gallery`
+
+### `A · Attention Heatmaps & Single-Scene Recovery`
+<sub>Sequence from left to right: <b>Cloudy Input</b> &nbsp;→&nbsp; <b>Learned Attention Map</b> (warmer = denser cloud focus) &nbsp;→&nbsp; <b>SpA GAN Output</b> &nbsp;→&nbsp; <b>Ground Truth</b></sub>
+
+<p align="center">
+  <img src="./readme_images/test_0000.png" alt="Cloud Removal Sample 0000" width="96%">
+  <br><br>
+  <img src="./readme_images/test_0026.png" alt="Cloud Removal Sample 0026" width="96%">
+</p>
+
+### `B · Head-to-Head Model Comparisons`
+<sub>Sequence from left to right: <b>Cloudy Input</b> &nbsp;·&nbsp; <b>Conditional GAN</b> &nbsp;·&nbsp; <b>CycleGAN</b> &nbsp;·&nbsp; <b>SpA GAN (Ours)</b> &nbsp;·&nbsp; <b>Ground Truth</b></sub>
+
+<table>
+<tr>
+<td align="center"><b>RICE1 — Semi-Transparent Thin Cloud Removal</b> (Google Earth · 512 × 512)</td>
+</tr>
+<tr>
+<td><img src="./readme_images/rice1_result.png" alt="RICE1 Qualitative Comparison" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><b>RICE2 — Dense Thick Cloud &amp; Shadow Reconstruction</b> (Landsat 8 OLI/TIRS · 512 × 512)</td>
+</tr>
+<tr>
+<td><img src="./readme_images/rice2_result.png" alt="RICE2 Qualitative Comparison" width="100%"></td>
+</tr>
+</table>
+
+---
+
+## `04 // Quick-Start Flight Manual`
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**`STEP 01` · Clone &amp; Install Stack**
 ```bash
-# 1. Clone this repository
 git clone https://github.com/KDSL1/SGAN-CLOUD-REMOVAL.git
 cd SGAN-CLOUD-REMOVAL
 
-# 2. Create and activate a virtual environment (optional)
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux / macOS:
-source venv/bin/activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
 
-# 3. Install core dependencies
-pip install torch torchvision numpy opencv-python pyyaml tqdm attrdict matplotlib scikit-image
+pip install torch torchvision numpy opencv-python \
+  pyyaml tqdm attrdict matplotlib scikit-image
 ```
 
----
+</td>
+<td width="50%" valign="top">
 
-## 📦 Dataset Preparation
+**`STEP 02` · Stage RICE Benchmark**
 
-This project is evaluated on the open-source **RICE (Remote Sensing Image Cloud Removing)** dataset:
+Fetch the open-source dataset from [BUPTLdy/RICE_DATASET](https://github.com/BUPTLdy/RICE_DATASET) or [Google Drive](https://drive.google.com/file/d/1Tsm9qEugNyDKLe4bu06e-2IqEhENu64D/view?usp=sharing):
 
-| Subset | Source | Resolution | Total Samples | Train / Test Split | Cloud Characteristics |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **RICE1** | Google Earth | 512 × 512 | 500 pairs | 400 / 100 | Predominantly thin clouds |
-| **RICE2** | Landsat 8 OLI/TIRS | 512 × 512 | 736 groups | 588 / 148 | Thick clouds & cloud shadows |
+| Subset | Source | Size | Split |
+| :--- | :--- | :---: | :---: |
+| **RICE1** | Google Earth | 500 pairs | 400 train / 100 test |
+| **RICE2** | Landsat 8 | 736 groups | 588 train / 148 test |
 
-Download the dataset from the [Official RICE Repository](https://github.com/BUPTLdy/RICE_DATASET) or [Google Drive](https://drive.google.com/file/d/1Tsm9qEugNyDKLe4bu06e-2IqEhENu64D/view?usp=sharing), and place the images into the following directory layout:
+Drop PNG pairs into `data/RICE_DATASET/<SUBSET>/cloudy_image/` and `ground_truth/`.
 
-```text
-data/
-└── RICE_DATASET/
-    ├── RICE1/
-    │   ├── cloudy_image/    # 0.png, 1.png, ...
-    │   ├── ground_truth/    # 0.png, 1.png, ...
-    │   ├── train_list.txt
-    │   └── test_list.txt
-    └── RICE2/
-        ├── cloudy_image/    # 0.png, 1.png, ...
-        └── ground_truth/    # 0.png, 1.png, ...
-```
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
----
-
-## 🚀 Usage
-
-### 1. Training
-Edit `config.yml` to configure dataset paths, GPU IDs, and training hyperparameters:
-
-| Parameter | Default | Description |
-| :--- | :---: | :--- |
-| `datasets_dir` | `./data/RICE_DATASET/RICE1/` | Path containing `cloudy_image/` and `ground_truth/` |
-| `epoch` | `200` | Total training epochs |
-| `batchsize` | `1` | Mini-batch size |
-| `lr` | `0.0004` | Initial learning rate (Adam, $\beta_1 = 0.5$) |
-| `width` / `height` | `512` / `512` | Input and output spatial resolution |
-| `lamb` | `100` | Weighting factor for pixel-wise $L_1$ loss |
-| `snapshot_interval` | `50` | Checkpoint save frequency (in epochs) |
-
-Start training:
+**`STEP 03` · Train From Scratch**
 ```bash
+# Adjust dataset path, GPU ID, epochs, or lamb in config.yml
 python train.py
 ```
+<sub>Each run auto-increments a job folder under <code>results/000001/</code>, archives the exact <code>config.yml</code>, logs loss curves, and writes snapshots every 50 epochs.</sub>
 
-### 2. Batch Inference & Attention Map Generation
-Use `predict.py` with the included pretrained weights to generate side-by-side **Cloudy Input | Cloudless Output | Spatial Attention Heatmap** visualizations:
+</td>
+<td width="50%" valign="top">
+
+**`STEP 04` · Single-Image Live Demo**
+```bash
+python demo.py \
+  --test_filepath ./path/to/cloudy.png \
+  --pretrained ./pretrained_models/RICE1/gen_model_epoch_200.pth \
+  --cuda
+```
+<sub>Displays a live horizontal strip: Input · Cloud-Free Reconstruction · Attention Heatmap.</sub>
+
+</td>
+</tr>
+</table>
+
+### Batch Evaluation &amp; Attention Export (`predict.py`)
 
 ```bash
-# Inference on RICE1 (Thin Clouds)
+# RICE1 (Thin Clouds)
 python predict.py \
   --config ./pretrained_models/RICE1/config.yml \
   --test_dir ./data/RICE_DATASET/RICE1/cloudy_image \
@@ -201,7 +226,7 @@ python predict.py \
   --pretrained ./pretrained_models/RICE1/gen_model_epoch_200.pth \
   --cuda
 
-# Inference on RICE2 (Thick Clouds)
+# RICE2 (Thick Clouds)
 python predict.py \
   --config ./pretrained_models/RICE2/config.yml \
   --test_dir ./data/RICE_DATASET/RICE2/cloudy_image \
@@ -210,75 +235,89 @@ python predict.py \
   --cuda
 ```
 
-### 3. Single-Image Interactive Demo
-Run cloud removal on a single satellite image and inspect the result immediately:
-```bash
-python demo.py \
-  --test_filepath ./path/to/cloudy_image.png \
-  --pretrained ./pretrained_models/RICE1/gen_model_epoch_200.pth \
-  --cuda
+---
+
+## `05 // Pretrained Checkpoints & Config`
+
+Ready-to-run 200-epoch generator weights ship directly inside this repository:
+
+| Profile | Weights | Config File | Regime |
+| :--- | :--- | :--- | :--- |
+| **`RICE1-200e`** | [`pretrained_models/RICE1/gen_model_epoch_200.pth`](./pretrained_models/RICE1/gen_model_epoch_200.pth) | [`RICE1/config.yml`](./pretrained_models/RICE1/config.yml) | Thin / semi-transparent clouds |
+| **`RICE2-200e`** | [`pretrained_models/RICE2/gen_model_epoch_200.pth`](./pretrained_models/RICE2/gen_model_epoch_200.pth) | [`RICE2/config.yml`](./pretrained_models/RICE2/config.yml) | Dense thick clouds & shadows |
+
+<details>
+<summary><b>▸ Open <code>config.yml</code> Control Sheet</b></summary>
+<br>
+
+| Key | Default | Meaning |
+| :--- | :---: | :--- |
+| `datasets_dir` | `./data/RICE_DATASET/RICE1/` | Root directory holding `cloudy_image/` and `ground_truth/` |
+| `validation_size` | `0.2` | Fraction of training pool reserved for per-epoch validation |
+| `epoch` | `200` | Total adversarial training epochs |
+| `batchsize` / `validation_batchsize` | `1` / `1` | Mini-batch sizing for train and validation loaders |
+| `width` / `height` | `512` / `512` | Input/output spatial patch resolution |
+| `lr` / `beta1` | `0.0004` / `0.5` | Adam learning rate and first-moment decay |
+| `lamb` | `100` | Multiplier applied to pixel-wise $L_1$ loss |
+| `minimax` | `1` | Discriminator update cadence (every `minimax` epochs) |
+| `snapshot_interval` | `50` | Checkpoint & visual comparison dump frequency |
+| `manualSeed` | `0` | Deterministic RNG seed for reproducible splits |
+
+</details>
+
+<details>
+<summary><b>▸ Open Complete Repository Blueprint</b></summary>
+<br>
+
+```text
+SGAN-CLOUD-REMOVAL/
+├── config.yml                         # Central YAML experiment configuration
+├── train.py                           # End-to-end SpA GAN adversarial trainer
+├── predict.py                         # Folder-level inference + heatmap exporter
+├── demo.py                            # Interactive single-image viewer
+├── eval.py                            # MSE / PSNR / SSIM validation loop
+├── data_manager.py                    # PyTorch Dataset loaders & mask builder
+├── log_report.py                      # Training/validation curve serializer
+├── utils.py                           # Device setup, checkpointing & colormaps
+├── models/
+│   ├── gen/SPANet.py                  # Generator: Bottleneck, IRNN, Attention, SAM, SAB
+│   ├── dis/dis.py                     # Dual-branch conditional PatchGAN discriminator
+│   ├── layers.py                      # CBR building blocks
+│   └── models_utils.py                # Weight initialization helpers
+├── pretrained_models/
+│   ├── RICE1/                         # Thin-cloud checkpoint + config.yml
+│   └── RICE2/                         # Thick-cloud checkpoint + config.yml
+├── data/RICE_DATASET/                 # Split manifests (train_list.txt, test_list.txt)
+└── readme_images/                     # Vector telemetry banners, charts & visual results
 ```
 
-### Pretrained Checkpoints
-
-| Dataset | Checkpoint Path | Config Path | Epochs |
-| :--- | :--- | :--- | :---: |
-| **RICE1** | [`pretrained_models/RICE1/gen_model_epoch_200.pth`](./pretrained_models/RICE1/gen_model_epoch_200.pth) | [`config.yml`](./pretrained_models/RICE1/config.yml) | 200 |
-| **RICE2** | [`pretrained_models/RICE2/gen_model_epoch_200.pth`](./pretrained_models/RICE2/gen_model_epoch_200.pth) | [`config.yml`](./pretrained_models/RICE2/config.yml) | 200 |
+</details>
 
 ---
 
-## 📊 Benchmarks & Visual Results
+## `06 // Research Group & Provenance`
 
-### Quantitative Comparison (PSNR & SSIM)
+<table>
+<tr>
+<td align="center" colspan="5">
+<b>Department of Allied Computer Science &amp; Engineering</b><br>
+<sub>Vignan's Lara Institute of Technology &amp; Science · Vadlamudi, Guntur, India</sub>
+</td>
+</tr>
+<tr>
+<td align="center" width="20%"><sub><b>Kattepogu Venkata<br>Subba Rao</b></sub></td>
+<td align="center" width="20%"><sub><b>Kara Divya<br>Sreelekha</b></sub></td>
+<td align="center" width="20%"><sub><b>Mattapalli<br>Kavya</b></sub></td>
+<td align="center" width="20%"><sub><b>Chinthalapudi<br>Sai</b></sub></td>
+<td align="center" width="20%"><sub><b>Nenavathu Mahesh<br>Naik</b></sub></td>
+</tr>
+</table>
 
-| Model | RICE1 PSNR (dB) ↑ | RICE1 SSIM ↑ | RICE2 PSNR (dB) ↑ | RICE2 SSIM ↑ |
-| :--- | :---: | :---: | :---: | :---: |
-| Conditional GAN | 26.547 | 0.903 | 25.386 | 0.811 |
-| CycleGAN | 25.880 | 0.893 | 23.910 | 0.793 |
-| **SpA GAN (Ours)** | **30.232** *(+3.685)* | **0.954** *(+0.051)* | **28.368** *(+2.982)* | **0.906** *(+0.095)* |
+<details>
+<summary><b>▸ BibTeX Citation &amp; Upstream Acknowledgements</b></summary>
+<br>
 
-### Attention Map & Reconstruction Previews
-*Left to right: Cloudy Input · Learned Spatial Attention Heatmap · SpA GAN Output · Cloudless Ground Truth*
-
-<div align="center">
-  <img src="./readme_images/test_0000.png" alt="Sample Cloud Removal Result 1" width="95%">
-  <br><br>
-  <img src="./readme_images/test_0026.png" alt="Sample Cloud Removal Result 2" width="95%">
-</div>
-
-### Qualitative Comparison on RICE1 (Thin Clouds)
-*Left to right: Cloudy Input · Conditional GAN · CycleGAN · SpA GAN · Ground Truth*
-
-<div align="center">
-  <img src="./readme_images/rice1_result.png" alt="RICE1 Qualitative Comparison" width="95%">
-</div>
-
-### Qualitative Comparison on RICE2 (Thick Clouds)
-*Left to right: Cloudy Input · Conditional GAN · CycleGAN · SpA GAN · Ground Truth*
-
-<div align="center">
-  <img src="./readme_images/rice2_result.png" alt="RICE2 Qualitative Comparison" width="95%">
-</div>
-
----
-
-## 👥 Research Team
-
-**Department of Allied Computer Science & Engineering**  
-*Vignan's Lara Institute of Technology & Science, Vadlamudi, Guntur, India*
-
-- **Kattepogu Venkata Subba Rao**
-- **Kara Divya Sreelekha**
-- **Mattapalli Kavya**
-- **Chinthalapudi Sai**
-- **Nenavathu Mahesh Naik**
-
----
-
-## 📚 Citation & Acknowledgements
-
-This codebase builds upon the foundational **SpA GAN** architecture and **SPANet** spatial attention design. If you use this repository or reference the underlying method in your research, please cite:
+This repository packages and documents the **SpA GAN** cloud removal pipeline originally introduced by **Heng Pan** (`arXiv:2009.13015`), building on the **SPANet** attention backbone (`Wang et al., CVPR 2019`) and evaluated on **RICE** (`Lin et al., 2019`).
 
 ```bibtex
 @article{Pan2020SpAGAN,
@@ -289,12 +328,16 @@ This codebase builds upon the foundational **SpA GAN** architecture and **SPANet
 }
 ```
 
-- Original SpA-GAN implementation by [Heng Pan](https://github.com/Penn000/SpA-GAN_for_cloud_removal).
-- Spatial Attentive Network (SPANet) backbone inspired by [Wang et al. (CVPR 2019)](https://github.com/stevewongv/SPANet).
-- Benchmark evaluation performed on the [RICE Dataset](https://github.com/BUPTLdy/RICE_DATASET).
+- Upstream implementation: [Penn000/SpA-GAN_for_cloud_removal](https://github.com/Penn000/SpA-GAN_for_cloud_removal)
+- Spatial attentive backbone: [stevewongv/SPANet](https://github.com/stevewongv/SPANet)
+- Benchmark dataset: [BUPTLdy/RICE_DATASET](https://github.com/BUPTLdy/RICE_DATASET)
+
+</details>
 
 ---
 
-## 📄 License
+<div align="center">
 
-This project is released under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
+<sub>Released under the <a href="./LICENSE"><b>MIT License</b></a> &nbsp;·&nbsp; <a href="https://github.com/KDSL1/SGAN-CLOUD-REMOVAL">github.com/KDSL1/SGAN-CLOUD-REMOVAL</a> &nbsp;·&nbsp; Optical Cloud Removal Research</sub>
+
+</div>

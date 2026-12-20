@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070C17"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="300" rx="16" fill="url(#archBg)" stroke="#1E293B" stroke-width="1.5"/>
+
+  <text x="44" y="38" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">END-TO-END SIGNAL FLOW  //  SPANET GENERATOR + DUAL-BRANCH PATCH DISCRIMINATOR</text>
+
+  <!-- Input Node -->
+  <rect x="44" y="88" width="126" height="90" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+  <text x="107" y="124" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Cloudy RGB</text>
+  <text x="107" y="144" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">3 × 512 × 512</text>
+  <text x="107" y="162" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">I_in</text>
+
+  <!-- Arrow 1 -->
+  <line x1="170" y1="133" x2="208" y2="133" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Feature Encoder -->
+  <rect x="212" y="88" width="144" height="90" rx="10" fill="#0F233C" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="284" y="118" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">STAGE 01</text>
+  <text x="284" y="140" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Conv + 3× Res</text>
+  <text x="284" y="160" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Shallow Features</text>
+
+  <!-- Arrow 2 -->
+  <line x1="356" y1="133" x2="394" y2="133" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- 4x SAB Highlighted Box -->
+  <rect x="398" y="68" width="232" height="130" rx="12" fill="#1C1917" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="514" y="88" text-anchor="middle" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="1">STAGE 02 · 4× ATTENTIVE BLOCKS</text>
+  <rect x="414" y="99" width="200" height="40" rx="7" fill="#292524" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="514" y="124" text-anchor="middle" fill="#FEF3C7" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3× SARB (Neg. Residual)</text>
+  <rect x="414" y="148" width="200" height="38" rx="7" fill="#451A03" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="514" y="171" text-anchor="middle" fill="#FED7AA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">SAM: 2× 4-Dir IRNN (↑↓←→)</text>
+
+  <!-- Attention Map drop-down -->
+  <line x1="514" y1="198" x2="514" y2="224" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="404" y="228" width="220" height="46" rx="8" fill="#450A0A" stroke="#F87171" stroke-width="1.2"/>
+  <text x="514" y="248" text-anchor="middle" fill="#FECACA" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">2D Attention Map A</text>
+  <text x="514" y="264" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">L_Att = MSE(A, M)</text>
+
+  <!-- Arrow 3 -->
+  <line x1="630" y1="133" x2="668" y2="133" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Decoder -->
+  <rect x="672" y="88" width="144" height="90" rx="10" fill="#0F233C" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="744" y="118" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">STAGE 03</text>
+  <text x="744" y="140" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">2× Res + Conv</text>
+  <text x="744" y="160" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Clean Reconstruction</text>
+
+  <!-- Arrow 4 -->
+  <line x1="816" y1="133" x2="854" y2="133" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Output Node -->
+  <rect x="858" y="88" width="124" height="90" rx="10" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>
+  <text x="920" y="124" text-anchor="middle" fill="#ECFDF5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Clear RGB</text>
+  <text x="920" y="144" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">3 × 512 × 512</text>
+  <text x="920" y="162" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">G(I_in)</text>
+
+  <!-- L1 Loss box under output -->
+  <line x1="920" y1="178" x2="920" y2="224" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowCyan)"/>
+  <rect x="836" y="228" width="168" height="46" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="920" y="248" text-anchor="middle" fill="#E0F2FE" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Pixel Fidelity</text>
+  <text x="920" y="264" text-anchor="middle" fill="#BAE6FD" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">100 · L1(G(I_in), I_gt)</text>
+
+  <!-- Arrow 5 to Discriminator -->
+  <line x1="982" y1="133" x2="1018" y2="133" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Discriminator -->
+  <rect x="1022" y="78" width="134" height="110" rx="10" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="1089" y="106" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" letter-spacing="0.8">DISCRIMINATOR</text>
+  <text x="1089" y="128" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Dual-Branch</text>
+  <text x="1089" y="146" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">PatchGAN</text>
+  <text x="1089" y="168" text-anchor="middle" fill="#A5B4FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">64→128→256→512→1</text>
+
+  <!-- Conditional skip from Input to Discriminator -->
+  <path d="M107 88 L107 52 L1089 52 L1089 75" fill="none" stroke="#818CF8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrowCyan)"/>
+  <rect x="515" y="42" width="180" height="18" rx="4" fill="#0F172A"/>
+  <text x="605" y="55" text-anchor="middle" fill="#A5B4FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" letter-spacing="0.9">PAIRED CONDITION (I_in, Y)</text>
+
+  <!-- Softplus Adversarial Loss badge under Discriminator -->
+  <line x1="1089" y1="188" x2="1089" y2="224" stroke="#818CF8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowCyan)"/>
+  <rect x="1016" y="228" width="146" height="46" rx="8" fill="#312E81" stroke="#818CF8" stroke-width="1.2"/>
+  <text x="1089" y="248" text-anchor="middle" fill="#E0E7FF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Realism Score</text>
+  <text x="1089" y="264" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Softplus cGAN Loss</text>
+</svg>

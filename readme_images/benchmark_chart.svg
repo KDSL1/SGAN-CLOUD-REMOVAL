@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090F1D"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="spaganBar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="spaganBarWarm" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="420" rx="16" fill="url(#bgCard)" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="46" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Benchmark Telemetry: Quantitative Gains Across RICE1 &amp; RICE2</text>
+  <text x="48" y="68" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.1">HIGHER IS BETTER  ·  TEST SET EVALUATION AFTER 200 EPOCHS (LR = 0.0004)</text>
+
+  <!-- Legend -->
+  <g transform="translate(768, 36)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" fill="#CBD5E1">
+    <rect x="0" y="0" width="12" height="12" rx="3" fill="#475569"/>
+    <text x="18" y="11">CycleGAN</text>
+    <rect x="102" y="0" width="12" height="12" rx="3" fill="#6366F1"/>
+    <text x="120" y="11">Conditional GAN</text>
+    <rect x="242" y="0" width="12" height="12" rx="3" fill="#38BDF8"/>
+    <text x="260" y="11" font-weight="700" fill="#F8FAFC">SpA GAN (Ours)</text>
+  </g>
+
+  <!-- Divider line -->
+  <line x1="48" y1="88" x2="1152" y2="88" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- LEFT PANEL: PSNR (dB), range 20 to 33 (height 208px, 16px per dB) -->
+  <g transform="translate(48, 108)">
+    <text x="0" y="16" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.2">01 · PEAK SIGNAL-TO-NOISE RATIO (PSNR, dB)</text>
+
+    <!-- Y Gridlines: base y = 248 (20 dB), top y = 40 (33 dB) -> scale 16 px/dB -->
+    <g stroke="#1E293B" stroke-width="1" stroke-dasharray="4 4">
+      <line x1="42" y1="248" x2="508" y2="248" stroke-dasharray="none" stroke="#334155"/>
+      <line x1="42" y1="216" x2="508" y2="216"/>
+      <line x1="42" y1="184" x2="508" y2="184"/>
+      <line x1="42" y1="152" x2="508" y2="152"/>
+      <line x1="42" y1="120" x2="508" y2="120"/>
+      <line x1="42" y1="88" x2="508" y2="88"/>
+      <line x1="42" y1="56" x2="508" y2="56"/>
+    </g>
+    <g fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="end">
+      <text x="34" y="252">20</text>
+      <text x="34" y="220">22</text>
+      <text x="34" y="188">24</text>
+      <text x="34" y="156">26</text>
+      <text x="34" y="124">28</text>
+      <text x="34" y="92">30</text>
+      <text x="34" y="60">32</text>
+    </g>
+
+    <!-- RICE1 bars: y = 248 - (val - 20)*16 -->
+    <!-- CycleGAN: 25.880 -> h=94.08, y=153.92 -->
+    <rect x="78" y="154" width="44" height="94" rx="5" fill="#475569"/>
+    <text x="100" y="146" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">25.88</text>
+    <!-- cGAN: 26.547 -> h=104.75, y=143.25 -->
+    <rect x="132" y="143" width="44" height="105" rx="5" fill="#6366F1"/>
+    <text x="154" y="135" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">26.55</text>
+    <!-- SpA GAN: 30.232 -> h=163.71, y=84.29 -->
+    <rect x="186" y="84" width="44" height="164" rx="5" fill="url(#spaganBar)"/>
+    <text x="208" y="76" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">30.23</text>
+    <!-- Delta badge -->
+    <rect x="172" y="44" width="72" height="20" rx="10" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1"/>
+    <text x="208" y="58" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">+3.69 dB</text>
+
+    <!-- RICE2 bars -->
+    <!-- CycleGAN: 23.910 -> h=62.56, y=185.44 -->
+    <rect x="308" y="185" width="44" height="63" rx="5" fill="#475569"/>
+    <text x="330" y="177" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">23.91</text>
+    <!-- cGAN: 25.386 -> h=86.18, y=161.82 -->
+    <rect x="362" y="162" width="44" height="86" rx="5" fill="#6366F1"/>
+    <text x="384" y="154" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">25.39</text>
+    <!-- SpA GAN: 28.368 -> h=133.89, y=114.11 -->
+    <rect x="416" y="114" width="44" height="134" rx="5" fill="url(#spaganBar)"/>
+    <text x="438" y="106" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">28.37</text>
+    <!-- Delta badge -->
+    <rect x="402" y="74" width="72" height="20" rx="10" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1"/>
+    <text x="438" y="88" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">+2.98 dB</text>
+
+    <!-- X labels -->
+    <text x="154" y="272" text-anchor="middle" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">RICE1 (Thin Clouds)</text>
+    <text x="384" y="272" text-anchor="middle" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">RICE2 (Thick Clouds)</text>
+  </g>
+
+  <!-- Vertical separator -->
+  <line x1="600" y1="112" x2="600" y2="380" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- RIGHT PANEL: SSIM, range 0.72 to 1.00 (height 196px, 700px per 1.0) -->
+  <g transform="translate(644, 108)">
+    <text x="0" y="16" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1.2">02 · STRUCTURAL SIMILARITY INDEX (SSIM)</text>
+
+    <!-- Y Gridlines: base y = 248 (0.72), top y = 52 (1.00) -> 700 px/unit -->
+    <g stroke="#1E293B" stroke-width="1" stroke-dasharray="4 4">
+      <line x1="48" y1="248" x2="508" y2="248" stroke-dasharray="none" stroke="#334155"/>
+      <line x1="48" y1="206" x2="508" y2="206"/>
+      <line x1="48" y1="164" x2="508" y2="164"/>
+      <line x1="48" y1="122" x2="508" y2="122"/>
+      <line x1="48" y1="80" x2="508" y2="80"/>
+      <line x1="48" y1="52" x2="508" y2="52"/>
+    </g>
+    <g fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="end">
+      <text x="40" y="252">0.72</text>
+      <text x="40" y="210">0.78</text>
+      <text x="40" y="168">0.84</text>
+      <text x="40" y="126">0.90</text>
+      <text x="40" y="84">0.96</text>
+      <text x="40" y="56">1.00</text>
+    </g>
+
+    <!-- RICE1 SSIM bars: y = 248 - (val - 0.72)*700 -->
+    <!-- CycleGAN: 0.893 -> h=121.1, y=126.9 -->
+    <rect x="82" y="127" width="44" height="121" rx="5" fill="#475569"/>
+    <text x="104" y="119" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">0.893</text>
+    <!-- cGAN: 0.903 -> h=128.1, y=119.9 -->
+    <rect x="136" y="120" width="44" height="128" rx="5" fill="#6366F1"/>
+    <text x="158" y="112" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">0.903</text>
+    <!-- SpA GAN: 0.954 -> h=163.8, y=84.2 -->
+    <rect x="190" y="84" width="44" height="164" rx="5" fill="url(#spaganBarWarm)"/>
+    <text x="212" y="76" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">0.954</text>
+    <!-- Delta badge -->
+    <rect x="178" y="44" width="68" height="20" rx="10" fill="#78350F" stroke="#FBBF24" stroke-width="1"/>
+    <text x="212" y="58" text-anchor="middle" fill="#FDE68A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">+0.051</text>
+
+    <!-- RICE2 SSIM bars -->
+    <!-- CycleGAN: 0.793 -> h=51.1, y=196.9 -->
+    <rect x="312" y="197" width="44" height="51" rx="5" fill="#475569"/>
+    <text x="334" y="189" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">0.793</text>
+    <!-- cGAN: 0.811 -> h=63.7, y=184.3 -->
+    <rect x="366" y="184" width="44" height="64" rx="5" fill="#6366F1"/>
+    <text x="388" y="176" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">0.811</text>
+    <!-- SpA GAN: 0.906 -> h=130.2, y=117.8 -->
+    <rect x="420" y="118" width="44" height="130" rx="5" fill="url(#spaganBarWarm)"/>
+    <text x="442" y="110" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">0.906</text>
+    <!-- Delta badge -->
+    <rect x="408" y="78" width="68" height="20" rx="10" fill="#78350F" stroke="#FBBF24" stroke-width="1"/>
+    <text x="442" y="92" text-anchor="middle" fill="#FDE68A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">+0.095</text>
+
+    <!-- X labels -->
+    <text x="158" y="272" text-anchor="middle" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">RICE1 (Thin Clouds)</text>
+    <text x="388" y="272" text-anchor="middle" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">RICE2 (Thick Clouds)</text>
+  </g>
+</svg>

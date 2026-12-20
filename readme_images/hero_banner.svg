@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="52%" stop-color="#0D1628"/>
+      <stop offset="100%" stop-color="#08121E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="scanGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="cloudGlow" cx="78%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#6366F1" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="18%" cy="85%" r="35%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070B14" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1200" height="360" rx="18"/>
+    </clipPath>
+    <clipPath id="radarLeft">
+      <rect x="815" y="42" width="160" height="236" rx="10"/>
+    </clipPath>
+    <clipPath id="radarRight">
+      <rect x="975" y="42" width="160" height="236" rx="10"/>
+    </clipPath>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Canvas -->
+    <rect width="1200" height="360" fill="url(#bg)"/>
+    <rect width="1200" height="360" fill="url(#grid)"/>
+    <rect width="1200" height="360" fill="url(#cloudGlow)"/>
+    <rect width="1200" height="360" fill="url(#warmGlow)"/>
+
+    <!-- Top accent bar -->
+    <rect x="0" y="0" width="1200" height="4" fill="url(#accent)"/>
+
+    <!-- Subtle orbital arc -->
+    <ellipse cx="975" cy="180" rx="340" ry="118" fill="none" stroke="#38BDF8" stroke-width="1" stroke-dasharray="6 8" opacity="0.22" transform="rotate(-12 975 180)"/>
+    <circle cx="718" cy="110" r="4" fill="#38BDF8" opacity="0.75"/>
+    <circle cx="718" cy="110" r="10" fill="none" stroke="#38BDF8" stroke-width="1" opacity="0.35"/>
+
+    <!-- Mission Header -->
+    <rect x="64" y="54" width="10" height="10" rx="2" fill="#38BDF8"/>
+    <text x="84" y="64" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" letter-spacing="2.2">OPTICAL EARTH OBSERVATION  //  SPATIAL ATTENTION GAN</text>
+
+    <!-- Main Title -->
+    <text x="64" y="142" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5">SGAN</text>
+    <text x="242" y="142" fill="url(#accent)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="60" font-weight="300" letter-spacing="1.5">CLOUD REMOVAL</text>
+
+    <!-- Subtitle -->
+    <text x="64" y="186" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="400">
+      Clearing atmospheric occlusion from satellite imagery through
+    </text>
+    <text x="64" y="214" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400">
+      local-to-global four-directional recurrent attention &amp; adversarial synthesis.
+    </text>
+
+    <!-- Minimalist Telemetry Pills -->
+    <g transform="translate(64, 250)">
+      <rect x="0" y="0" width="186" height="46" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="18" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">RICE1 · THIN CLOUDS</text>
+      <text x="14" y="36" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700">30.232 dB</text>
+      <text x="116" y="36" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">0.954</text>
+
+      <rect x="200" y="0" width="194" height="46" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="214" y="18" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">RICE2 · THICK CLOUDS</text>
+      <text x="214" y="36" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700">28.368 dB</text>
+      <text x="318" y="36" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">0.906</text>
+
+      <rect x="408" y="0" width="152" height="46" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="422" y="18" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">BACKBONE</text>
+      <text x="422" y="36" fill="#A5B4FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">SPANet · 4×SAB</text>
+
+      <rect x="574" y="0" width="114" height="46" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="588" y="18" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">RUNTIME</text>
+      <text x="588" y="36" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">PyTorch</text>
+    </g>
+
+    <!-- Right-side stylized Cloud-to-Clear Viewport -->
+    <g>
+      <!-- Outer frame -->
+      <rect x="815" y="42" width="320" height="236" rx="12" fill="#06101B" stroke="#334155" stroke-width="1.5"/>
+
+      <!-- Left half: Cloud-obscured terrain -->
+      <g clip-path="url(#radarLeft)">
+        <rect x="815" y="42" width="160" height="236" fill="#1E293B"/>
+        <!-- Blurred terrain shapes underneath -->
+        <path d="M815 190 Q870 140 930 165 T1010 130 L1010 278 L815 278 Z" fill="#164E63" opacity="0.45"/>
+        <path d="M815 220 Q880 185 975 215 L975 278 L815 278 Z" fill="#0F766E" opacity="0.35"/>
+        <!-- Cloud strata -->
+        <circle cx="855" cy="110" r="46" fill="#E2E8F0" opacity="0.58"/>
+        <circle cx="905" cy="100" r="54" fill="#F8FAFC" opacity="0.65"/>
+        <circle cx="955" cy="128" r="48" fill="#CBD5E1" opacity="0.55"/>
+        <circle cx="845" cy="168" r="50" fill="#CBD5E1" opacity="0.52"/>
+        <circle cx="910" cy="176" r="58" fill="#F1F5F9" opacity="0.60"/>
+        <circle cx="965" cy="200" r="42" fill="#E2E8F0" opacity="0.42"/>
+      </g>
+
+      <!-- Right half: Restored clear optical terrain -->
+      <g clip-path="url(#radarRight)">
+        <rect x="975" y="42" width="160" height="236" fill="#06282E"/>
+        <!-- Sharp terrain contours -->
+        <path d="M975 72 Q1035 55 1075 95 T1135 80 L1135 278 L975 278 Z" fill="#0E4A4E"/>
+        <path d="M975 130 Q1025 105 1070 142 T1135 122 L1135 278 L975 278 Z" fill="#115E59"/>
+        <path d="M975 185 Q1030 155 1085 190 T1135 168 L1135 278 L975 278 Z" fill="#0F766E"/>
+        <!-- River / coastline highlight -->
+        <path d="M982 278 C998 228 1058 212 1068 158 C1078 106 1118 82 1135 42" fill="none" stroke="#38BDF8" stroke-width="6" opacity="0.55"/>
+        <path d="M982 278 C998 228 1058 212 1068 158 C1078 106 1118 82 1135 42" fill="none" stroke="#BAE6FD" stroke-width="1.5" opacity="0.85"/>
+        <!-- Crisp road / parcel grid -->
+        <path d="M1005 42 L1005 195 M1045 42 L1045 278 M1098 110 L1098 278 M975 110 L1135 110 M975 215 L1135 215" stroke="#5EEAD4" stroke-width="0.9" opacity="0.45"/>
+        <rect x="1012" y="120" width="24" height="16" rx="2" fill="#34D399" opacity="0.32"/>
+        <rect x="1055" y="162" width="32" height="22" rx="2" fill="#F59E0B" opacity="0.28"/>
+        <rect x="1055" y="226" width="34" height="26" rx="2" fill="#38BDF8" opacity="0.25"/>
+      </g>
+
+      <!-- Active Scanline Divider -->
+      <rect x="955" y="42" width="40" height="236" fill="url(#scanGlow)"/>
+      <line x1="975" y1="36" x2="975" y2="284" stroke="#38BDF8" stroke-width="2.2"/>
+      <circle cx="975" cy="160" r="14" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/>
+      <path d="M970 155 L965 160 L970 165 M980 155 L985 160 L980 165" fill="none" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Viewport Labels -->
+      <rect x="826" y="54" width="66" height="20" rx="4" fill="#0F172A" opacity="0.82"/>
+      <text x="859" y="68" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1">INPUT</text>
+
+      <rect x="1044" y="54" width="80" height="20" rx="4" fill="#064E3B" opacity="0.88"/>
+      <text x="1084" y="68" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1">RESTORED</text>
+
+      <!-- Viewport Caption -->
+      <text x="975" y="302" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.4">ATTENTION-GUIDED DECLOUD PASS  ·  512 × 512 px</text>
+    </g>
+
+    <!-- Bottom corner coordinates -->
+    <text x="64" y="330" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.2">GITHUB.COM/KDSL1/SGAN-CLOUD-REMOVAL</text>
+    <text x="1135" y="330" text-anchor="end" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.2">MIT LICENSE  ·  VLITS DEPT. OF ALLIED CSE</text>
+
+    <!-- Border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="358.5" rx="18" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+  </g>
+</svg>
