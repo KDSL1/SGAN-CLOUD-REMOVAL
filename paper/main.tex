@@ -1,0 +1,495 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+% Macro to support multi-row centered author blocks in IEEEtran
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{Spatial Attention-Guided Generative Adversarial Framework for Optical Satellite Image Cloud Removal}
+
+\author{
+\IEEEauthorblockN{Kattepogu Venkata Subba Rao}
+\IEEEauthorblockA{\textit{Dept. of Allied CSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology \& Science}\\
+Vadlamudi, Guntur, India}
+\and
+\IEEEauthorblockN{Kara Divya Sreelekha}
+\IEEEauthorblockA{\textit{Dept. of Allied CSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology \& Science}\\
+Vadlamudi, Guntur, India}
+\linebreakand
+\IEEEauthorblockN{Mattapalli Kavya}
+\IEEEauthorblockA{\textit{Dept. of Allied CSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology \& Science}\\
+Vadlamudi, Guntur, India}
+\and
+\IEEEauthorblockN{Chinthalapudi Sai}
+\IEEEauthorblockA{\textit{Dept. of Allied CSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology \& Science}\\
+Vadlamudi, Guntur, India}
+\and
+\IEEEauthorblockN{Nenavathu Mahesh Naik}
+\IEEEauthorblockA{\textit{Dept. of Allied CSE}\\
+\textit{Vignan's Lara Institute of}\\
+\textit{Technology \& Science}\\
+Vadlamudi, Guntur, India}
+}
+
+\maketitle
+
+\begin{abstract}
+High-resolution optical satellite imagery underpins a broad spectrum of Earth observation tasks due to its fine spatial detail and geometric fidelity. Yet atmospheric phenomena---most notably cloud cover---frequently obscure surface reflectance, making cloud removal an essential preprocessing stage before downstream geospatial analysis. While deep neural architectures have transformed general image restoration, dedicated adversarial frameworks tailored to remote sensing cloud removal remain comparatively underexplored. In this work, we present \textbf{C-THRU}, a Spatial Attention Generative Adversarial Network (SpA GAN) that embeds a local-to-global spatial attention mechanism within an adversarial image-to-image translation pipeline. Drawing inspiration from human visual perception, the proposed network explicitly localizes cloud-contaminated pixels and directs representational capacity toward reconstructing obscured surface structures. Comprehensive evaluations on the open-source RICE benchmark (RICE1 and RICE2) show that our model outperforms Conditional GAN and CycleGAN across both Peak Signal-to-Noise Ratio (PSNR) and Structural Similarity Index (SSIM), attaining 30.232\,dB / 0.954 on RICE1 and 28.368\,dB / 0.906 on RICE2. These findings confirm that explicit spatial attention substantially improves cloud-free reconstruction quality. Source code and resources are available at \url{https://github.com/KDSL1/SGAN-CLOUD-REMOVAL}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Optical remote sensing, cloud removal, spatial attention, generative adversarial networks, image restoration.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+High-resolution optical remote sensing imagery serves as a foundational data source for national security, environmental surveillance, urban planning, and meteorological monitoring. Its value stems from crisp spatial resolution and stable geometric properties. However, spaceborne optical sensors capture Earth's surface through the atmosphere and are therefore persistently vulnerable to weather interference, particularly cloud cover. Because clouds attenuate or completely block ground reflectance, effective cloud removal is a mandatory preprocessing operation prior to quantitative analysis or scene understanding.
+
+Cloud interference in satellite imagery is typically grouped into three distinct classes: thin clouds, thick clouds, and cloud shadows (Fig.~\ref{fig:cloud_types}). Thin clouds allow partial transmission of surface radiance, preserving weak structural cues that enable single-image restoration. Thick clouds, by contrast, entirely occlude underlying terrain, turning single-frame recovery into a heavily under-constrained problem that traditionally relies on multitemporal imagery. Cloud shadows arise when dense cloud layers intercept direct solar illumination and commonly appear adjacent to thick clouds. In this paper, we target single-image optical cloud removal (Fig.~\ref{fig:task_overview}), demonstrating strong performance on thin-cloud scenes while also evaluating generalization under the dense thick-cloud conditions present in real satellite benchmarks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{images/fig1_cloud_types.png}
+  \caption{Real optical satellite examples of cloud contamination from the RICE benchmark: (a) thin cloud (RICE1), (b) thick cloud (RICE2), and (c) cloud shadow cast adjacent to dense clouds (RICE2).}
+  \label{fig:cloud_types}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{images/fig2_task_overview.png}
+  \caption{Single-image cloud removal workflow on a real RICE2 scene: SpA GAN maps a cloud-degraded satellite observation to a reconstructed cloudless output.}
+  \label{fig:task_overview}
+\end{figure}
+
+Conceptually, cloud removal can be framed as spatially non-uniform image restoration, in which atmospheric cloud layers act as structured noise over land features. Adjacent computer vision domains---such as image dehazing, single-image deraining~\cite{wang2019deraining}, visible watermark elimination~\cite{dekel2017watermark}, and shadow removal~\cite{guo2011shadow}---have achieved remarkable progress by combining deep convolutional priors with learned attention mechanisms. These advances motivate the design of specialized architectures capable of isolating and suppressing cloud artifacts without distorting clear background regions.
+
+Building on Generative Adversarial Networks (GANs)~\cite{goodfellow2014gan} and visual attention mechanisms~\cite{mnih2014attention,bahdanau2014attention}, we formulate the C-THRU framework around a Spatial Attention GAN (SpA GAN). By integrating a local-to-global spatial attention module into the generator, the model mimics human visual focus: it progressively identifies cloud-affected regions and concentrates reconstruction capacity on them. Benchmarks on the public RICE dataset~\cite{lin2019rice} using PSNR~\cite{huynh2008psnr} and SSIM~\cite{hore2010ssim} confirm that our approach consistently outperforms Conditional GAN and CycleGAN baselines.
+
+\section{Related Work}
+
+\subsection{Cloud Removal Techniques}
+
+Prior literature on remote sensing cloud removal can be categorized into classical image-processing algorithms and modern deep learning models.
+
+Classical techniques attempt to restore surface reflectance via spectral correction or frequency-domain filtering. Haze Optimized Transformation (HOT)~\cite{li2006hot} exploits the high correlation between blue and red spectral bands to suppress thin haze, though its sensitivity to bright land covers frequently causes overcorrection and chromatic distortion, prompting refined variants~\cite{he2010ahot}. Dark Channel Prior (DCP), initially introduced for natural image dehazing~\cite{he2009dcp}, has been adapted to estimate atmospheric transmission and remove thin clouds from satellite scenes~\cite{pan2015deformed,li2018sphere}. Homomorphic filtering~\cite{wang2010homomorphic} operates in the frequency domain via the Fourier transform, applying high-pass filtering alongside grayscale adjustment to attenuate low-frequency cloud components. Because these conventional algorithms depend on hand-crafted low-level priors, their accuracy deteriorates sharply over heterogeneous terrain or dense clouds.
+
+Deep neural networks have reshaped low-level vision tasks---including denoising, restoration, and super-resolution---spurring data-driven approaches to satellite cloud removal. Enomoto et al.~\cite{enomoto2017mcgan} leveraged Conditional GANs (cGANs)~\cite{mirza2014cgan} to construct Multispectral Conditional GANs (McGANs), combining synthetic cloudy data with near-infrared (NIR) channels to recover clear optical bands. To overcome the scarcity of strictly paired cloudy/cloudless training samples, Singh and Komodakis~\cite{singh2018cloudgan} proposed Cloud-GAN using CycleGAN~\cite{zhu2017cyclegan}, enforcing cycle-consistent translation between cloudy and clear domains. Furthermore, Bermudez et al.~\cite{bermudez2019sar} integrated weather-independent Synthetic Aperture Radar (SAR) observations with optical imagery through cGANs to reconstruct cloud-occluded ground regions.
+
+\subsection{Generative Adversarial Networks}
+
+Introduced by Goodfellow et al.~\cite{goodfellow2014gan}, GANs train two competing networks---a generator $G$ and a discriminator $D$---in a minimax game. The generator learns to approximate the target data distribution, whereas the discriminator estimates the probability that a sample comes from real data rather than synthetic generator outputs. Because GANs excel at capturing complex, high-frequency visual distributions, they have become a cornerstone in image synthesis, super-resolution, data augmentation, and semantic segmentation, making adversarial learning well-suited for reconstructing realistic ground textures beneath clouds.
+
+\section{Proposed Methodology}
+
+In the foundational GAN formulation, the generator $G$ and discriminator $D$ optimize the following minimax objective:
+\begin{equation}
+  \begin{aligned}
+    \min_{G} \max_{D} V(D, G) = &\; \mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)] \\
+    &+ \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))],
+  \end{aligned}
+  \label{eq:gan}
+\end{equation}
+where $x \sim p_{\text{data}}(x)$ represents real samples, $z \sim p_z(z)$ denotes random noise drawn from prior $p_z$, $D(x)$ outputs the probability that $x$ is authentic, and $G(z)$ is the generated image. To adapt this paradigm to optical cloud removal, C-THRU employs the SpA GAN architecture, coupling a Spatial Attentive Network (SPANet) generator with a convolutional discriminator and an attention-supervised composite loss.
+
+\subsection{Generator Architecture (SPANet)}
+
+As depicted in Fig.~\ref{fig:generator_arch}, the generator (SPANet) first processes the input cloudy image through an initial convolutional layer and three standard residual blocks to extract low-level spatial features. These features then pass through four sequential Spatial Attentive Blocks (SABs) that progressively detect and suppress cloud contamination. Finally, two standard residual blocks and an output convolutional layer reconstruct the cloud-free image.
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.42cm and 0.42cm,
+    block/.style={rectangle, draw=black!80, rounded corners=2pt, minimum height=0.88cm, align=center, font=\scriptsize, thick},
+    conv/.style={block, fill=blue!12, minimum width=1.18cm},
+    res/.style={block, fill=teal!12, minimum width=1.42cm},
+    sab/.style={block, fill=orange!18, minimum width=1.22cm},
+    sam/.style={block, fill=red!14, minimum width=2.2cm},
+    sarb/.style={block, fill=yellow!20, minimum width=1.65cm},
+    arrow/.style={-{Stealth[length=5pt]}, thick, draw=black!80}
+  ]
+    % Main SPANet Pipeline
+    \node[block, fill=gray!12, minimum width=1.15cm] (in) {Cloudy\\Input};
+    \node[conv, right=of in] (c1) {Conv\\Layer};
+    \node[res, right=of c1] (r1) {3$\times$ Residual\\Blocks};
+    \node[sab, right=of r1] (sab1) {SAB 1};
+    \node[sab, right=of sab1] (sab2) {SAB 2};
+    \node[sab, right=of sab2] (sab3) {SAB 3};
+    \node[sab, right=of sab3] (sab4) {SAB 4};
+    \node[res, right=of sab4] (r2) {2$\times$ Residual\\Blocks};
+    \node[conv, right=of r2] (c2) {Conv\\Layer};
+    \node[block, fill=green!14, minimum width=1.2cm, right=of c2] (out) {Cloudless\\Output};
+
+    \draw[arrow] (in) -- (c1);
+    \draw[arrow] (c1) -- (r1);
+    \draw[arrow] (r1) -- (sab1);
+    \draw[arrow] (sab1) -- (sab2);
+    \draw[arrow] (sab2) -- (sab3);
+    \draw[arrow] (sab3) -- (sab4);
+    \draw[arrow] (sab4) -- (r2);
+    \draw[arrow] (r2) -- (c2);
+    \draw[arrow] (c2) -- (out);
+
+    % Zoomed SAB Internal Structure (generous vertical clearance so labels never collide)
+    \node[sarb, below=1.8cm of sab1, xshift=-0.25cm] (sarb1) {SARB 1\\(Neg. Residual)};
+    \node[sarb, right=0.65cm of sarb1] (sarb2) {SARB 2\\(Neg. Residual)};
+    \node[sarb, right=0.65cm of sarb2] (sarb3) {SARB 3\\(Neg. Residual)};
+    \node[sam, below=0.65cm of sarb2] (sam) {SAM: 2-Round, 4-Dir IRNN\\(Up, Down, Left, Right)};
+    \node[block, fill=red!8, right=0.65cm of sam, minimum width=1.8cm] (att) {2D Spatial\\Attention Map $A$};
+
+    \draw[arrow] (sarb1) -- (sarb2);
+    \draw[arrow] (sarb2) -- (sarb3);
+    \draw[arrow] (sam) -- (att);
+    \draw[arrow] (att.north) |- (sarb3.east);
+    \draw[arrow] (sam.north west) -- (sarb1.south);
+    \draw[arrow] (sam.north) -- (sarb2.south);
+    \draw[arrow] (sam.north east) -- (sarb3.south);
+
+    \node[draw=orange!80!black, dashed, thick, rounded corners=4pt,
+          fit=(sarb1)(sarb3)(sam)(att), inner sep=10pt,
+          label={[font=\scriptsize\bfseries, text=orange!70!black, yshift=-2pt]below:Internal Structure of a Spatial Attentive Block (SAB)}] (sabbox) {};
+
+    \draw[dashed, thick, draw=orange!70!black] (sab2.south west) -- ($(sabbox.north west)+(0.8,0)$);
+    \draw[dashed, thick, draw=orange!70!black] (sab2.south east) -- ($(sabbox.north east)-(0.8,0)$);
+  \end{tikzpicture}%
+  }
+  \caption{Overall architecture of the SPANet generator in C-THRU (SpA GAN). Features extracted by three standard residual blocks pass through four Spatial Attentive Blocks (SABs) and two reconstruction residual blocks. Each SAB combines a two-round, four-directional IRNN Spatial Attentive Module (SAM) with three Spatial Attentive Residual Blocks (SARBs) that remove cloud components via negative residual learning.}
+  \label{fig:generator_arch}
+\end{figure*}
+
+Each SAB pairs three Spatial Attentive Residual Blocks (SARBs) with one Spatial Attentive Module (SAM). The SAM produces a continuous two-dimensional spatial attention map $A$ whose pixel intensities indicate how strongly the network should focus on each location, effectively highlighting the spatial footprint of cloud cover (Fig.~\ref{fig:attention_map}). Internally, SAM executes two rounds of four-directional (up, down, left, and right) Identity-initialized Recurrent Neural Networks with ReLU activations (IRNN):
+\begin{itemize}
+  \item \textbf{Round 1 (Local Context):} Aggregates directional neighborhood features around each pixel.
+  \item \textbf{Round 2 (Global Context):} Propagates these local summaries across the full spatial grid to build a global perceptual feature map.
+\end{itemize}
+Conditioned on the resulting attention map, the three SARBs suppress cloud artifacts through negative residual subtraction while preserving cloud-free background pixels.
+
+\subsection{Discriminator Architecture}
+
+The discriminator is a convolutional classifier composed of repeated Convolutional (C), Batch Normalization (B), and Leaky ReLU (R) blocks, as shown in Fig.~\ref{fig:discriminator_arch}. Given a three-channel image (paired with its conditional input), the network outputs a scalar authenticity flag indicating whether the sample is a genuine cloudless satellite image or a generator reconstruction.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{0.98\columnwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.32cm,
+    layer/.style={rectangle, draw=black!80, rounded corners=2pt, minimum height=0.82cm, minimum width=1.12cm, align=center, font=\scriptsize, thick},
+    arrow/.style={-{Stealth[length=4pt]}, thick}
+  ]
+    \node[layer, fill=gray!12] (in) {3-Ch\\Input};
+    \node[layer, fill=blue!14, right=of in] (b1) {C+R};
+    \node[layer, fill=cyan!14, right=of b1] (b2) {C+B+R};
+    \node[layer, fill=cyan!14, right=of b2] (b3) {C+B+R};
+    \node[layer, fill=cyan!14, right=of b3] (b4) {C+B+R};
+    \node[layer, fill=purple!14, right=of b4] (out) {Real /\\Fake};
+
+    \draw[arrow] (in) -- (b1);
+    \draw[arrow] (b1) -- (b2);
+    \draw[arrow] (b2) -- (b3);
+    \draw[arrow] (b3) -- (b4);
+    \draw[arrow] (b4) -- (out);
+  \end{tikzpicture}%
+  }
+  \caption{Discriminator architecture of SpA GAN, where C denotes a convolutional layer, B denotes batch normalization, and R denotes Leaky ReLU activation.}
+  \label{fig:discriminator_arch}
+\end{figure}
+
+\subsection{Composite Objective Function}
+
+SpA GAN is trained end-to-end using a three-component loss function that jointly optimizes perceptual realism, pixel-wise fidelity, and spatial attention accuracy:
+\begin{equation}
+  \mathcal{L}_{\text{SpA}} = \arg\min_{G} \max_{D} \bigl[\mathcal{L}_{\text{cGAN}}(G, D) + \mathcal{L}_{L_1}(G) + \mathcal{L}_{\text{Att}}\bigr].
+  \label{eq:total_loss}
+\end{equation}
+
+\subsubsection{Conditional Adversarial Loss}
+The adversarial term encourages crisp, realistic reconstructions conditioned on the cloudy input $x$:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\text{cGAN}}(G, D) = &\; \mathbb{E}_{x, y \sim p_{\text{data}}}[\log D(x, y)] \\
+    &+ \mathbb{E}_{x \sim p_{\text{data}},\, z \sim p_z}[\log(1 - D(x, G(x, z)))].
+  \end{aligned}
+  \label{eq:cgan_loss}
+\end{equation}
+
+\subsubsection{Pixel-Wise $L_1$ Reconstruction Loss}
+To preserve radiometric accuracy across every pixel, we apply an $L_1$ penalty between the predicted output $G(I_{\text{in}})$ and ground-truth cloudless image $I_{\text{gt}}$:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{L_1}(G) = \frac{1}{CHW} &\sum_{c=1}^{C} \sum_{v=1}^{H} \sum_{u=1}^{W} \lambda_c \Bigl| I_{\text{gt}}(u, v, c) \\
+    &- G(I_{\text{in}})(u, v, c) \Bigr|,
+  \end{aligned}
+  \label{eq:l1_loss}
+\end{equation}
+where $C$, $H$, and $W$ are the channel count, height, and width, and channel weights are set to $\lambda_c = 1$.
+
+\subsubsection{Spatial Attention Loss}
+To explicitly supervise cloud localization, we minimize the squared $L_2$ distance between the predicted attention map $A$ and the binary cloud mask $M$ derived from the cloudy/cloudless difference:
+\begin{equation}
+  \mathcal{L}_{\text{Att}} = \| A - M \|_{2}^{2}.
+  \label{eq:att_loss}
+\end{equation}
+
+\subsection{Mechanism Analysis}
+
+The four-directional IRNN design allows every pixel to receive contextual information from its cardinal neighbors sequentially, expanding receptive fields from local textures to global scene structure. Crucially, the attention map serves two synergistic roles: it guides residual cloud removal inside each SARB during inference and provides direct gradient supervision via $\mathcal{L}_{\text{Att}}$ during training, focusing capacity on occluded pixels while avoiding unnecessary distortion in clear areas.
+
+\section{Experimental Evaluation}
+
+\subsection{Benchmark Datasets}
+
+We conduct experiments on the publicly available Remote Sensing Image Cloud Removing (RICE) benchmark~\cite{lin2019rice} (\url{https://github.com/BUPTLdy/RICE_DATASET}), which comprises two distinct subsets (Fig.~\ref{fig:rice_samples}):
+\begin{itemize}
+  \item \textbf{RICE1:} Consists of 500 paired $512 \times 512$ cloudy and cloudless images acquired from Google Earth by toggling the cloud layer display. Cloud cover in RICE1 is predominantly thin and semi-transparent.
+  \item \textbf{RICE2:} Consists of 736 image groups ($512 \times 512$ cloudy image, cloudless reference, and cloud mask) derived from georeferenced Landsat~8 OLI/TIRS LandsatLook Natural Color and Quality products. Cloudless references were manually selected from observations captured within 15 days of the cloudy scene. RICE2 presents significantly greater difficulty due to extensive thick clouds and cloud shadows.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{images/fig5_rice_samples.png}
+  \caption{Representative real samples from the RICE dataset. Top row: cloudy satellite inputs; bottom row: corresponding cloudless reference images (RICE1 on the left, RICE2 on the right).}
+  \label{fig:rice_samples}
+\end{figure}
+
+\subsection{Evaluation Metrics}
+
+Restoration fidelity is assessed using two standard full-reference metrics: Peak Signal-to-Noise Ratio (PSNR)~\cite{huynh2008psnr} and Structural Similarity Index (SSIM)~\cite{hore2010ssim}.
+
+\subsubsection{PSNR}
+PSNR quantifies pixel-level fidelity from the Mean Squared Error (MSE) between reconstructed image $X$ and reference $Y$:
+\begin{align}
+  \text{PSNR} &= 10 \log_{10} \left( \frac{(2^n - 1)^2}{\text{MSE}} \right), \label{eq:psnr} \\
+  \text{MSE}  &= \frac{1}{H \times W} \sum_{i=1}^{H} \sum_{j=1}^{W} \bigl(X(i, j) - Y(i, j)\bigr)^2, \label{eq:mse}
+\end{align}
+where $n = 8$ for 8-bit imagery. Higher PSNR values (typically 20--40\,dB) signify closer pixel-level agreement with the ground truth.
+
+\subsubsection{SSIM}
+SSIM measures perceptual similarity across luminance $l(X,Y)$, contrast $c(X,Y)$, and structure $s(X,Y)$:
+\begin{align}
+  l(X, Y) &= \frac{2\mu_X \mu_Y + C_1}{\mu_X^2 + \mu_Y^2 + C_1}, \\
+  c(X, Y) &= \frac{2\sigma_X \sigma_Y + C_2}{\sigma_X^2 + \sigma_Y^2 + C_2}, \\
+  s(X, Y) &= \frac{\sigma_{XY} + C_3}{\sigma_X \sigma_Y + C_3}, \\
+  \text{SSIM}(X, Y) &= l(X,Y)\cdot c(X,Y)\cdot s(X,Y),
+\end{align}
+where $\mu$, $\sigma^2$, and $\sigma_{XY}$ denote local means, variances, and covariance, and $C_1, C_2, C_3$ are numerical stability constants. SSIM ranges from $0$ to $1$, with $1$ indicating exact structural identity.
+
+\subsection{Implementation Settings}
+
+RICE1 is split into 400 training pairs and 100 test pairs; RICE2 is split into 588 training groups and 148 test groups. All models are trained for 200 epochs using a learning rate of $0.0004$ and a mini-batch size of $1$. We benchmark our SpA GAN against two established adversarial baselines: Conditional GAN~\cite{mirza2014cgan} and CycleGAN~\cite{zhu2017cyclegan}.
+
+\subsection{Quantitative and Qualitative Results}
+
+\begin{table}[t]
+  \centering
+  \caption{Quantitative Comparison on RICE1 and RICE2 Test Sets}
+  \label{tab:quantitative}
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{RICE1 (Thin Clouds)}} & \multicolumn{2}{c}{\textbf{RICE2 (Thick Clouds)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    \textbf{Model} & \textbf{PSNR (dB)} $\uparrow$ & \textbf{SSIM} $\uparrow$ & \textbf{PSNR (dB)} $\uparrow$ & \textbf{SSIM} $\uparrow$ \\
+    \midrule
+    Conditional GAN~\cite{mirza2014cgan} & 26.547 & 0.903 & 25.386 & 0.811 \\
+    CycleGAN~\cite{zhu2017cyclegan}      & 25.880 & 0.893 & 23.910 & 0.793 \\
+    \textbf{SpA GAN (C-THRU)}            & \textbf{30.232} & \textbf{0.954} & \textbf{28.368} & \textbf{0.906} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar=4pt,
+      width=0.96\columnwidth,
+      height=5.4cm,
+      bar width=11pt,
+      ylabel={PSNR (dB)},
+      symbolic x coords={RICE1, RICE2},
+      xtick=data,
+      ymin=20, ymax=34,
+      ytick={20,22,24,26,28,30,32,34},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      nodes near coords,
+      nodes near coords style={font=\tiny, anchor=south, yshift=1pt, /pgf/number format/fixed, /pgf/number format/precision=2},
+      legend style={at={(0.5,1.08)}, anchor=south, legend columns=3, font=\scriptsize, draw=none, /tikz/every even column/.append style={column sep=6pt}},
+      enlarge x limits=0.52,
+      ymajorgrids=true,
+      grid style=dashed
+    ]
+      \addplot[fill=blue!45] coordinates {(RICE1, 26.547) (RICE2, 25.386)};
+      \addplot[fill=gray!55] coordinates {(RICE1, 25.880) (RICE2, 23.910)};
+      \addplot[fill=orange!80] coordinates {(RICE1, 30.232) (RICE2, 28.368)};
+      \legend{Conditional GAN, CycleGAN, SpA GAN}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{PSNR (dB) comparison across RICE1 and RICE2 test sets. Higher values indicate superior pixel-level reconstruction quality.}
+  \label{fig:psnr_graph}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar=4pt,
+      width=0.96\columnwidth,
+      height=5.4cm,
+      bar width=11pt,
+      ylabel={SSIM},
+      symbolic x coords={RICE1, RICE2},
+      xtick=data,
+      ymin=0.70, ymax=1.04,
+      ytick={0.70,0.76,0.82,0.88,0.94,1.00},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      nodes near coords,
+      nodes near coords style={font=\tiny, anchor=south, yshift=1pt, /pgf/number format/fixed, /pgf/number format/precision=3},
+      legend style={at={(0.5,1.08)}, anchor=south, legend columns=3, font=\scriptsize, draw=none, /tikz/every even column/.append style={column sep=6pt}},
+      enlarge x limits=0.52,
+      ymajorgrids=true,
+      grid style=dashed
+    ]
+      \addplot[fill=blue!45] coordinates {(RICE1, 0.903) (RICE2, 0.811)};
+      \addplot[fill=gray!55] coordinates {(RICE1, 0.893) (RICE2, 0.793)};
+      \addplot[fill=orange!80] coordinates {(RICE1, 0.954) (RICE2, 0.906)};
+      \legend{Conditional GAN, CycleGAN, SpA GAN}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{SSIM comparison across RICE1 and RICE2 test sets. SpA GAN achieves the strongest structural fidelity on both thin- and thick-cloud benchmarks.}
+  \label{fig:ssim_graph}
+\end{figure}
+
+Table~\ref{tab:quantitative} and Figs.~\ref{fig:psnr_graph}--\ref{fig:ssim_graph} summarize the quantitative performance across both datasets.
+
+\subsubsection{Performance on RICE1}
+Because thin clouds in RICE1 retain partial ground reflectance, all three methods preserve coarse scene geometry visually (Fig.~\ref{fig:rice1_results}). Nonetheless, SpA GAN attains a PSNR of 30.232\,dB and SSIM of 0.954---surpassing Conditional GAN by +3.685\,dB PSNR and +0.051 SSIM, and CycleGAN by +4.352\,dB PSNR and +0.061 SSIM. CycleGAN records the lowest metrics, demonstrating that paired pixel-level supervision is vital for high-precision remote sensing restoration.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{images/fig6_rice1_results.png}
+  \caption{Visual cloud-removal results on RICE1. From left to right: cloudy input, Conditional GAN, CycleGAN, SpA GAN (ours), and cloudless ground truth.}
+  \label{fig:rice1_results}
+\end{figure*}
+
+\subsubsection{Performance on RICE2 and Attention Visualization}
+RICE2 introduces dense thick clouds that fully obscure surface features (Fig.~\ref{fig:rice2_results}). Under these severe conditions, CycleGAN suppresses bright cloud pixels but fails to maintain spatial continuity, yielding fragmented reconstructions. Conditional GAN preserves broader layout continuity yet suffers from noticeable blurring and loss of fine land-cover detail. By contrast, SpA GAN reconstructs sharper boundaries and more coherent surface textures closely matching the reference imagery, achieving 28.368\,dB PSNR (+2.982\,dB over Conditional GAN; +4.458\,dB over CycleGAN) and 0.906 SSIM (+0.095 over Conditional GAN; +0.113 over CycleGAN).
+
+Interestingly, in multitemporal scenes where water-body boundaries shift slightly between the cloudy capture and the reference image (e.g., third row of Fig.~\ref{fig:rice2_results}), all three GAN models reconstruct the lake shape consistent with the cloudy input, reflecting both strong resilience to label noise and the inherent challenge of acquiring perfectly synchronous satellite pairs.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{images/fig7_attention_map.png}
+  \caption{Visualization of learned spatial attention heatmaps in SpA GAN on RICE1 (top) and RICE2 (bottom). Redder regions denote stronger attention weights assigned to cloud-covered pixels, whereas bluer regions correspond to unobstructed areas.}
+  \label{fig:attention_map}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{images/fig8_rice2_results.png}
+  \caption{Visual cloud-removal results on RICE2. From left to right: cloudy input, Conditional GAN, CycleGAN, SpA GAN (ours), and cloudless ground truth.}
+  \label{fig:rice2_results}
+\end{figure*}
+
+Finally, Fig.~\ref{fig:attention_map} illustrates the attention heatmaps generated by SAM: high attention weights (red) concentrate accurately over cloud-affected regions while clear regions receive minimal weight (blue), confirming that the attention mechanism reliably guides reconstruction.
+
+\section{Conclusion}
+
+Cloud interference remains a major barrier to the effective utilization of optical satellite imagery. In this study, we presented C-THRU, a Spatial Attention Generative Adversarial Network (SpA GAN) that integrates local-to-global four-directional recurrent attention into an adversarial cloud-removal framework. By explicitly localizing cloud distributions and guiding negative residual reconstruction under joint adversarial, $L_1$, and attention losses, our model substantially improves both radiometric and structural restoration. Experimental results on RICE1 and RICE2 demonstrate clear gains over Conditional GAN and CycleGAN in both PSNR and SSIM, validating spatial attention as a powerful mechanism for high-resolution remote sensing cloud removal.
+
+\begin{thebibliography}{20}
+
+\bibitem{goodfellow2014gan}
+I.~J. Goodfellow, J.~Pouget-Abadie, M.~Mirza, B.~Xu, D.~Warde-Farley, S.~Ozair, A.~Courville, and Y.~Bengio, ``Generative adversarial nets,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2014, pp.~2672--2680.
+
+\bibitem{mnih2014attention}
+V.~Mnih, N.~Heess, A.~Graves, and K.~Kavukcuoglu, ``Recurrent models of visual attention,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2014, pp.~2204--2212.
+
+\bibitem{bahdanau2014attention}
+D.~Bahdanau, K.~Cho, and Y.~Bengio, ``Neural machine translation by jointly learning to align and translate,'' \emph{arXiv preprint arXiv:1409.0473}, 2014.
+
+\bibitem{lin2019rice}
+D.~Lin, G.~Xu, X.~Wang, Y.~Wang, X.~Sun, and K.~Fu, ``A remote sensing image dataset for cloud removal,'' \emph{arXiv preprint arXiv:1901.00600}, 2019.
+
+\bibitem{huynh2008psnr}
+Q.~Huynh-Thu and M.~Ghanbari, ``Scope of validity of PSNR in image/video quality assessment,'' \emph{Electronics Letters}, vol.~44, no.~13, pp.~800--801, 2008.
+
+\bibitem{hore2010ssim}
+A.~Hor\'{e} and D.~Ziou, ``Image quality metrics: PSNR vs. SSIM,'' in \emph{Proc. IEEE Int. Conf. Pattern Recognition (ICPR)}, 2010, pp.~2366--2369.
+
+\bibitem{li2006hot}
+C.~J. Li, L.~Y. Liu, and J.~H. Wang, ``Automatic detection and removal of thin haze based on own features of Landsat image,'' \emph{Journal of Zhejiang University}, vol.~40, no.~1, pp.~10--13, 2006.
+
+\bibitem{he2010ahot}
+X.~Y. He, J.~B. Hu, and W.~Chen, ``Haze removal based on advanced haze-optimized transformation (AHOT) for multispectral imagery,'' \emph{International Journal of Remote Sensing}, vol.~31, no.~20, pp.~5331--5348, 2010.
+
+\bibitem{he2009dcp}
+K.~He, J.~Sun, and X.~Tang, ``Single image haze removal using dark channel prior,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2009, pp.~1956--1963.
+
+\bibitem{pan2015deformed}
+X.~Pan, F.~Xie, and Z.~Jiang, ``Haze removal for a single remote sensing image based on deformed haze imaging model,'' \emph{IEEE Signal Processing Letters}, vol.~22, no.~10, pp.~1806--1810, 2015.
+
+\bibitem{li2018sphere}
+J.~Li, Q.~Hu, and M.~Ai, ``Haze and thin cloud removal via sphere model improved dark channel prior,'' \emph{IEEE Geoscience and Remote Sensing Letters}, vol.~16, no.~3, pp.~472--476, 2019.
+
+\bibitem{wang2010homomorphic}
+X.~Wang, ``A modified homomorphism filtering algorithm for cloud removal,'' in \emph{Proc. IEEE Int. Conf. Computational Intelligence and Software Engineering (CiSE)}, 2010, pp.~1--4.
+
+\bibitem{enomoto2017mcgan}
+K.~Enomoto, K.~Sakurada, W.~Wang, H.~Fukui, M.~Matsuoka, R.~Nakamura, and N.~Kawaguchi, ``Filmy cloud removal on satellite imagery with multispectral conditional generative adversarial nets,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition Workshops (CVPRW)}, 2017, pp.~48--56.
+
+\bibitem{singh2018cloudgan}
+P.~Singh and N.~Komodakis, ``Cloud-GAN: Cloud removal for Sentinel-2 imagery using a cyclic consistent generative adversarial networks,'' in \emph{Proc. IEEE Int. Geoscience and Remote Sensing Symposium (IGARSS)}, 2018, pp.~1772--1775.
+
+\bibitem{zhu2017cyclegan}
+J.-Y. Zhu, T.~Park, P.~Isola, and A.~A. Efros, ``Unpaired image-to-image translation using cycle-consistent adversarial networks,'' in \emph{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp.~2223--2232.
+
+\bibitem{bermudez2019sar}
+J.~D. Bermudez, P.~N. Happ, R.~Q. Feitosa, and D.~A.~B. Oliveira, ``Synthesis of multispectral optical images from SAR/optical multitemporal data using conditional generative adversarial networks,'' \emph{IEEE Geoscience and Remote Sensing Letters}, vol.~16, no.~8, pp.~1220--1224, 2019.
+
+\bibitem{wang2019deraining}
+T.~Wang, X.~Yang, K.~Xu, S.~Chen, Q.~Zhang, and R.~W.~H. Lau, ``Spatial attentive single-image deraining with a high quality real rain dataset,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2019, pp.~12270--12279.
+
+\bibitem{dekel2017watermark}
+T.~Dekel, M.~Rubinstein, C.~Liu, and W.~T. Freeman, ``On the effectiveness of visible watermarks,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2017, pp.~2146--2154.
+
+\bibitem{guo2011shadow}
+R.~Guo, Q.~Dai, and D.~Hoiem, ``Single-image shadow detection and removal using paired regions,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2011, pp.~2033--2040.
+
+\bibitem{mirza2014cgan}
+M.~Mirza and S.~Osindero, ``Conditional generative adversarial nets,'' \emph{arXiv preprint arXiv:1411.1784}, 2014.
+
+\end{thebibliography}
+
+\end{document}
